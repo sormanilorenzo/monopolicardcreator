@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generatore Caselle Monopoli</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .left-panel {
+            padding: 40px;
+            background: #f8f9fa;
+            border-right: 1px solid #e9ecef;
+        }
+
+        .right-panel {
+            padding: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 0;
+            color: white;
+            grid-column: 1 / -1;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .color-upload-group {
+            display: flex;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .color-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .file-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        input[type="color"] {
+            width: 80px;
+            height: 45px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        input[type="color"]:hover {
+            border-color: #667eea;
+        }
+
+        input[type="file"] {
+            padding: 8px;
+            border: 2px dashed #e9ecef;
+            border-radius: 8px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+
+        input[type="file"]:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            border: none;
+            padding: 16px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(44, 62, 80, 0.3);
+        }
+
+        .monopoly-card {
+            width: 300px;
+            height: 450px;
+            border: 4px solid black;
+            background: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+
+        .card-header {
+            height: 120px;
+            background: #8B4513;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: black;
+            font-size: 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-align: center;
+            padding: 10px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .card-body {
+            flex: 1;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .rent-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .rent-item:first-child {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .rent-item.double {
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+
+        .cost-section {
+            border-top: 2px solid black;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+
+        .cost-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .monopoly-card {
+                width: 250px;
+                height: 375px;
+            }
+            
+            .card-header {
+                height: 100px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-home"></i> Generatore Caselle Monopoli</h1>
+        
+        <div class="left-panel">
+            <div class="form-group">
+                <label for="propertyName">Nome della casella:</label>
+                <input type="text" id="propertyName" placeholder="Es. Parco della Vittoria">
+            </div>
+
+            <div class="form-group">
+                <label>Sfondo casella:</label>
+                <div class="color-upload-group">
+                    <div class="color-group">
+                        <small>Colore</small>
+                        <input type="color" id="backgroundColor" value="#8B4513">
+                    </div>
+                    <div class="file-group">
+                        <small>Oppure carica immagine</small>
+                        <input type="file" id="backgroundImage" accept="image/*">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="baseRent">Rendita base (€):</label>
+                <input type="number" id="baseRent" placeholder="0" min="0" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label for="rent1House">Rendita con 1 casa (€):</label>
+                <input type="number" id="rent1House" placeholder="0" min="0" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label for="rent2Houses">Rendita con 2 case (€):</label>
+                <input type="number" id="rent2Houses" placeholder="0" min="0" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label for="rent3Houses">Rendita con 3 case (€):</label>
+                <input type="number" id="rent3Houses" placeholder="0" min="0" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label for="rent4Houses">Rendita con 4 case (€):</label>
+                <input type="number" id="rent4Houses" placeholder="0" min="0" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label for="rentHotel">Rendita con 1 albergo (€):</label>
+                <input type="number" id="rentHotel" placeholder="0" min="0" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label for="houseCost">Costo di una casa (€):</label>
+                <input type="number" id="houseCost" placeholder="0" min="0" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label for="hotelCost">Costo di un albergo (€):</label>
+                <input type="number" id="hotelCost" placeholder="0" min="0" step="0.01">
+            </div>
+
+            <button class="download-btn" onclick="downloadCard()"><i class="fas fa-download"></i> Scarica Casella</button>
+        </div>
+
+        <div class="right-panel">
+            <div class="monopoly-card" id="monopolyCard">
+                <div class="card-header" id="cardHeader">
+                    NOME CASELLA
+                </div>
+                <div class="card-body">
+                    <div class="rent-item">
+                        <span>Rendita</span>
+                        <span>€ <span id="displayBaseRent">0,00</span></span>
+                    </div>
+                    <div class="rent-item double">
+                        <span>Rendita con un gruppo<br>di colore completo</span>
+                        <span>Raddoppia</span>
+                    </div>
+                    <div class="rent-item">
+                        <span>Rendita con 1 casa</span>
+                        <span>€ <span id="displayRent1House">0,00</span></span>
+                    </div>
+                    <div class="rent-item">
+                        <span>Rendita con 2 case</span>
+                        <span>€ <span id="displayRent2Houses">0,00</span></span>
+                    </div>
+                    <div class="rent-item">
+                        <span>Rendita con 3 case</span>
+                        <span>€ <span id="displayRent3Houses">0,00</span></span>
+                    </div>
+                    <div class="rent-item">
+                        <span>Rendita con 4 case</span>
+                        <span>€ <span id="displayRent4Houses">0,00</span></span>
+                    </div>
+                    <div class="rent-item">
+                        <span>Rendita con 1 albergo</span>
+                        <span>€ <span id="displayRentHotel">0,00</span></span>
+                    </div>
+                    <div class="cost-section">
+                        <div class="cost-item">
+                            <span>Costo di una casa</span>
+                            <span>€ <span id="displayHouseCost">0,00</span></span>
+                        </div>
+                        <div class="cost-item">
+                            <span>Costo di un albergo</span>
+                            <span>€ <span id="displayHotelCost">0,00</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elementi del DOM
+        const propertyName = document.getElementById('propertyName');
+        const backgroundColor = document.getElementById('backgroundColor');
+        const backgroundImage = document.getElementById('backgroundImage');
+        const baseRent = document.getElementById('baseRent');
+        const rent1House = document.getElementById('rent1House');
+        const rent2Houses = document.getElementById('rent2Houses');
+        const rent3Houses = document.getElementById('rent3Houses');
+        const rent4Houses = document.getElementById('rent4Houses');
+        const rentHotel = document.getElementById('rentHotel');
+        const houseCost = document.getElementById('houseCost');
+        const hotelCost = document.getElementById('hotelCost');
+
+        // Elementi di display
+        const cardHeader = document.getElementById('cardHeader');
+        const displayBaseRent = document.getElementById('displayBaseRent');
+        const displayRent1House = document.getElementById('displayRent1House');
+        const displayRent2Houses = document.getElementById('displayRent2Houses');
+        const displayRent3Houses = document.getElementById('displayRent3Houses');
+        const displayRent4Houses = document.getElementById('displayRent4Houses');
+        const displayRentHotel = document.getElementById('displayRentHotel');
+        const displayHouseCost = document.getElementById('displayHouseCost');
+        const displayHotelCost = document.getElementById('displayHotelCost');
+
+        // Funzione per formattare i numeri
+        function formatCurrency(value) {
+            const num = parseFloat(value) || 0;
+            return num.toFixed(2).replace('.', ',');
+        }
+
+        // Funzione per aggiornare la preview
+        function updatePreview() {
+            // Aggiorna il nome della casella
+            cardHeader.textContent = propertyName.value.toUpperCase() || 'NOME CASELLA';
+
+            // Aggiorna i valori numerici
+            displayBaseRent.textContent = formatCurrency(baseRent.value);
+            displayRent1House.textContent = formatCurrency(rent1House.value);
+            displayRent2Houses.textContent = formatCurrency(rent2Houses.value);
+            displayRent3Houses.textContent = formatCurrency(rent3Houses.value);
+            displayRent4Houses.textContent = formatCurrency(rent4Houses.value);
+            displayRentHotel.textContent = formatCurrency(rentHotel.value);
+            displayHouseCost.textContent = formatCurrency(houseCost.value);
+            displayHotelCost.textContent = formatCurrency(hotelCost.value);
+
+            // Aggiorna il colore di sfondo se non c'è immagine
+            if (!cardHeader.style.backgroundImage) {
+                cardHeader.style.backgroundColor = backgroundColor.value;
+            }
+        }
+
+        // Event listeners per l'aggiornamento in tempo reale
+        propertyName.addEventListener('input', updatePreview);
+        backgroundColor.addEventListener('input', updatePreview);
+        baseRent.addEventListener('input', updatePreview);
+        rent1House.addEventListener('input', updatePreview);
+        rent2Houses.addEventListener('input', updatePreview);
+        rent3Houses.addEventListener('input', updatePreview);
+        rent4Houses.addEventListener('input', updatePreview);
+        rentHotel.addEventListener('input', updatePreview);
+        houseCost.addEventListener('input', updatePreview);
+        hotelCost.addEventListener('input', updatePreview);
+
+        // Gestione dell'upload dell'immagine
+        backgroundImage.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    cardHeader.style.backgroundImage = `url(${e.target.result})`;
+                    cardHeader.style.backgroundColor = 'transparent';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                cardHeader.style.backgroundImage = '';
+                cardHeader.style.backgroundColor = backgroundColor.value;
+            }
+        });
+
+        // Funzione per generare il nome del file
+        function generateFileName(name) {
+            return name.toLowerCase()
+                .replace(/[àáâãäå]/g, 'a')
+                .replace(/[èéêë]/g, 'e')
+                .replace(/[ìíîï]/g, 'i')
+                .replace(/[òóôõö]/g, 'o')
+                .replace(/[ùúûü]/g, 'u')
+                .replace(/[ç]/g, 'c')
+                .replace(/[ñ]/g, 'n')
+                .replace(/[^a-z0-9]/g, '')
+                .replace(/\s+/g, '') + '.png';
+        }
+
+        // Funzione per scaricare la casella
+        async function downloadCard() {
+            const card = document.getElementById('monopolyCard');
+            
+            try {
+                const canvas = await html2canvas(card, {
+                    scale: 2,
+                    backgroundColor: null,
+                    useCORS: true,
+                    allowTaint: true
+                });
+                
+                const link = document.createElement('a');
+                link.download = generateFileName(propertyName.value || 'casella-monopoli');
+                link.href = canvas.toDataURL('image/png');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (error) {
+                console.error('Errore durante la generazione dell\'immagine:', error);
+                alert('Si è verificato un errore durante il download. Riprova.');
+            }
+        }
+
+        // Inizializza la preview
+        updatePreview();
+    </script>
+</body>
+</html>
